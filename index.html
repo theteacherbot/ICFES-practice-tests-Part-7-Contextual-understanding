@@ -1,0 +1,3162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saber 11 Inglés - Parte 7 Cloze Test Simulator</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- jsPDF CDN (UMD version) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ==========================================================================
+       SYSTEM DESIGN SYSTEM & CUSTOM STYLES - SABER 11 PART 7 CLOZE TEST
+       ========================================================================== */
+
+    :root {
+      --font-title: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Dark Theme Tokens (Default) */
+      --bg-app: #080c16;
+      --bg-panel: rgba(17, 25, 44, 0.65);
+      --bg-panel-solid: #11192c;
+      --bg-card: rgba(30, 41, 59, 0.5);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(99, 102, 241, 0.5);
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.15);
+      --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      --accent-glow: rgba(99, 102, 241, 0.3);
+
+      --success: #10b981;
+      --success-hover: #059669;
+      --success-light: rgba(16, 185, 129, 0.15);
+      --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+
+      --danger: #f43f5e;
+      --danger-hover: #e11d48;
+      --danger-light: rgba(244, 63, 94, 0.15);
+
+      --warning: #eab308;
+      
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
+      --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+      
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      
+      --glass-blur: blur(16px);
+    }
+
+    /* Light Theme Tokens */
+    .light-theme {
+      --bg-app: #f1f5f9;
+      --bg-panel: rgba(255, 255, 255, 0.8);
+      --bg-panel-solid: #ffffff;
+      --bg-card: rgba(248, 250, 252, 0.9);
+      --border-color: rgba(15, 23, 42, 0.08);
+      --border-focus: rgba(79, 70, 229, 0.4);
+      
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: rgba(79, 70, 229, 0.1);
+      --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      --accent-glow: rgba(79, 70, 229, 0.15);
+
+      --success: #059669;
+      --success-hover: #047857;
+      --success-light: rgba(5, 150, 105, 0.1);
+      --success-gradient: linear-gradient(135deg, #059669 0%, #047857 100%);
+
+      --danger: #e11d48;
+      --danger-hover: #be123c;
+      --danger-light: rgba(225, 29, 72, 0.1);
+
+      --warning: #ca8a04;
+      
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 8px 30px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+      
+      --border-color-rgb: 15, 23, 42;
+    }
+
+    /* Global resets & scrollbar */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background-color: var(--bg-app);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar Styles */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: var(--radius-full);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 550;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+
+    .btn i {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--accent-glow);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-color);
+      border-color: var(--text-secondary);
+    }
+
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.2);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .btn-success {
+      background: var(--success-gradient);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+      filter: brightness(1.05);
+    }
+
+    .btn-large {
+      padding: 14px 28px;
+      font-size: 16px;
+      border-radius: var(--radius-lg);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-icon {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-icon:hover {
+      background: var(--border-color);
+    }
+
+    .btn-icon i {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Header */
+    .app-header {
+      height: 70px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-panel-solid);
+      z-index: 10;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      background: var(--primary-gradient);
+      color: white;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .logo-icon i {
+      width: 20px;
+      height: 20px;
+    }
+
+    .logo-text h1 {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+      margin-top: -3px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Timer Display */
+    .timer-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: var(--primary);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+    }
+
+    .timer-badge.warning {
+      background-color: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: var(--danger);
+      animation: pulse-border 1s infinite alternate;
+    }
+
+    .timer-badge i {
+      width: 16px;
+      height: 16px;
+    }
+
+    @keyframes pulse-border {
+      from { border-color: rgba(244, 63, 94, 0.3); box-shadow: 0 0 0 rgba(244, 63, 94, 0); }
+      to { border-color: rgba(244, 63, 94, 0.8); box-shadow: 0 0 10px rgba(244, 63, 94, 0.3); }
+    }
+
+    .app-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-auto-rows: max-content;
+      row-gap: 20px;
+      height: auto;
+      overflow: visible;
+      padding-bottom: 24px;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+      background-color: var(--bg-panel);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .left-panel {
+      border-right: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 24px;
+    }
+
+    .right-panel {
+      padding: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .panel-header i {
+      width: 20px;
+      height: 20px;
+      color: var(--primary);
+    }
+
+    .panel-header h2 {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .panel-header-right {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .title-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-with-icon i {
+      width: 20px;
+      height: 20px;
+      color: var(--primary);
+    }
+
+    .title-with-icon h2 {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Left Panel - Generator Form */
+    .generator-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .generator-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: flex-end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .input-group input,
+    .input-group select {
+      font-family: var(--font-body);
+      font-size: 14px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Left Panel - Cloze Test Content */
+    .cloze-container {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+    }
+
+    .cloze-content-real {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .cloze-title-text {
+      font-family: var(--font-title);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+    }
+
+    .cloze-instructions {
+      background: var(--primary-light);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .cloze-instructions strong {
+      color: var(--primary);
+    }
+
+    .cloze-image-wrapper {
+      width: 100%;
+      max-height: 250px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+
+    .cloze-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cloze-text-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cloze-paragraph {
+      text-align: justify;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 2;
+    }
+
+    .cloze-blank {
+      display: inline-block;
+      min-width: 60px;
+      padding: 2px 8px;
+      margin: 0 4px;
+      background: var(--primary-light);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-sm);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cloze-blank:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .cloze-blank.answered {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .cloze-blank.incorrect {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: white;
+    }
+
+    .cloze-blank.example {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: var(--bg-app);
+      cursor: default;
+    }
+
+    /* Welcome Box Placeholder */
+    .welcome-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+    }
+
+    .welcome-illustration {
+      background: var(--primary-light);
+      color: var(--primary);
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .welcome-illustration i {
+      width: 40px;
+      height: 40px;
+    }
+
+    .welcome-box h3 {
+      font-family: var(--font-title);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .welcome-box p {
+      color: var(--text-secondary);
+      max-width: 400px;
+    }
+
+    /* Right Panel - Progress & Bank */
+    .progress-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-app);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary-gradient);
+      border-radius: var(--radius-full);
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Test Bank Panel */
+    .test-bank-container {
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      animation: slide-down 0.2s ease-out;
+    }
+
+    @keyframes slide-down {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .test-bank-container h3 {
+      font-family: var(--font-title);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .test-bank-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .test-bank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .test-bank-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .bank-item-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bank-item-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .bank-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .test-bank-empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 10px 0;
+      font-size: 13px;
+    }
+
+    /* Right Panel - Questions Area */
+    .questions-workspace {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-test-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .questions-list-real {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-bottom: 24px;
+    }
+
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .question-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .question-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .question-badge.example {
+      background: var(--warning);
+      color: var(--bg-app);
+    }
+
+    .question-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .question-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Option Cards (Radio Buttons hidden, styled wrapper) */
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+
+    .option-label input[type="radio"] {
+      display: none; /* Hide default radio button */
+    }
+
+    .option-marker {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    /* Hover effect on options */
+    .option-label:hover {
+      transform: translateX(4px);
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--text-primary);
+    }
+
+    .option-label:hover .option-marker {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Selected option styling */
+    .option-label.selected {
+      background: var(--primary-gradient);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .option-label.selected .option-marker {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: #ffffff;
+    }
+
+    /* Correct/Incorrect feedback */
+    .option-label.correct {
+      background: var(--success-gradient);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .option-label.correct .option-marker {
+      background: #ffffff;
+      color: var(--success);
+      border-color: #ffffff;
+    }
+
+    .option-label.incorrect {
+      background: var(--danger);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .option-label.incorrect .option-marker {
+      background: #ffffff;
+      color: var(--danger);
+      border-color: #ffffff;
+    }
+
+    .test-actions {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      flex-shrink: 0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Placeholders */
+    .questions-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+    }
+
+    .placeholder-icon {
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .placeholder-icon i {
+      width: 50px;
+      height: 50px;
+    }
+
+    .questions-placeholder p {
+      color: var(--text-secondary);
+      max-width: 280px;
+    }
+
+    /* ==========================================================================
+       MODALS & OVERLAYS
+       ========================================================================== */
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(4, 7, 15, 0.75);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.hidden {
+      display: none !important;
+    }
+
+    .modal-content {
+      width: 90%;
+      max-width: 520px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modal-enter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-large {
+      max-width: 800px;
+    }
+
+    @keyframes modal-enter {
+      from { transform: scale(0.9) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-title h2 {
+      font-family: var(--font-title);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .accent-icon {
+      color: var(--primary);
+      width: 24px;
+      height: 24px;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 28px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .btn-close:hover {
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 24px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      background-color: rgba(0, 0, 0, 0.15);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Form Groups */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-group input {
+      font-family: var(--font-body);
+      font-size: 14px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .help-text {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Alert Boxes */
+    .alert-box {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .alert-box.info {
+      background: var(--primary-light);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: var(--text-primary);
+    }
+
+    .alert-box.info i {
+      color: var(--primary);
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ==========================================================================
+       RESULTS MODAL SPECIFICS
+       ========================================================================== */
+
+    .results-summary-card {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+    }
+
+    .result-score-circle {
+      width: 90px;
+      height: 90px;
+      border-radius: var(--radius-full);
+      background: var(--primary-gradient);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    #result-score-fraction {
+      font-family: var(--font-title);
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.9;
+    }
+
+    .result-performance h3 {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--success);
+      color: white;
+    }
+
+    .result-performance p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .results-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .meta-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .meta-item i {
+      color: var(--primary);
+      width: 20px;
+      height: 20px;
+    }
+
+    .meta-item span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .meta-item strong {
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .results-review-section h3 {
+      font-family: var(--font-title);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .results-review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .review-item {
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item.correct-item {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-item.incorrect-item {
+      border-left: 4px solid var(--danger);
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .review-question-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .review-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .correct-item .review-status-badge {
+      color: var(--success);
+    }
+
+    .incorrect-item .review-status-badge {
+      color: var(--danger);
+    }
+
+    .review-question-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .review-answers-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .review-answer-line {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+    }
+
+    .review-answer-line.user-answer {
+      background: var(--danger-light);
+      border-color: rgba(244, 63, 94, 0.2);
+      color: var(--danger);
+    }
+
+    .review-answer-line.correct-answer {
+      background: var(--success-light);
+      border-color: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .review-competency {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       SKELETON LOADING EFFECTS (ANIMATIONS)
+       ========================================================================== */
+
+    .pulse {
+      animation: pulse-animation 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pulse-animation {
+      0% { opacity: 0.3; }
+      50% { opacity: 0.8; }
+      100% { opacity: 0.3; }
+    }
+
+    .skeleton-title {
+      width: 60%;
+      height: 24px;
+      background-color: var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+    }
+
+    .skeleton-image {
+      width: 100%;
+      height: 200px;
+      background-color: var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+    }
+
+    .skeleton-image-inline {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--border-color);
+      z-index: 2;
+    }
+
+    .skeleton-text-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .skeleton-line {
+      width: 100%;
+      height: 12px;
+      background-color: var(--border-color);
+      border-radius: var(--radius-full);
+    }
+
+    .skeleton-line:last-child {
+      width: 75%;
+    }
+
+    .skeleton-question {
+      height: 160px;
+      background-color: var(--border-color);
+      border-radius: var(--radius-lg);
+      margin-bottom: 20px;
+    }
+
+    /* Utilities */
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE DESIGN RULES
+       ========================================================================== */
+
+    @media (max-width: 1024px) {
+      body {
+        overflow-y: auto;
+        height: auto;
+      }
+
+      .app-layout {
+        height: auto;
+        overflow: visible;
+      }
+
+      .left-panel {
+        border-bottom: 1px solid var(--border-color);
+        padding: 16px;
+        min-height: auto;
+        max-height: none;
+      }
+
+      .right-panel {
+        padding: 16px;
+      }
+
+      .cloze-container {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .generator-form {
+        grid-template-columns: 1fr;
+      }
+
+      .app-header {
+        padding: 0 12px;
+      }
+
+      .logo-text h1 {
+        font-size: 16px;
+      }
+
+      .logo-text span {
+        font-size: 10px;
+      }
+
+      .btn span {
+        display: none; /* Icon only on tiny screens */
+      }
+
+      .btn {
+        padding: 10px;
+      }
+
+      .timer-badge {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+
+      .results-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .results-summary-card {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+    .part-info-section{display:flex;flex-direction:column;gap:6px}
+.part-badge{align-self:flex-start;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700;background:var(--color-primary-light);color:var(--color-primary);padding:4px 10px;border-radius:4px;border:1px solid rgba(99,102,241,.3);position: absolute;text-align: left;}
+  </style>
+</head>
+<body class="dark-theme">
+  
+  <!-- Header App -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="logo-icon">
+        <i data-lucide="graduation-cap"></i>
+      </div>
+      <div class="logo-text">
+        <h1>📚ICFES practice tests⚡Part 7 <br/>Contextual understanding</h1>
+          <p>Practice Saber 11 English -Part 7-</p>
+      </div>
+    </div>
+
+    <!-- Timer and Controls -->
+    <div class="header-controls">
+      <div id="timer-display" class="timer-badge hidden">
+        <i data-lucide="timer" class="timer-icon"></i>
+        <span id="timer-text">05:00</span>
+      </div>
+
+
+      <button id="btn-theme-toggle" class="btn btn-icon" title="Cambiar Tema">
+        <i data-lucide="sun" id="theme-icon-light"></i>
+        <i data-lucide="moon" id="theme-icon-dark" class="hidden"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <main class="app-layout">
+    
+    <!-- Left Panel: Cloze Test Area -->
+    <section class="panel left-panel">
+      <div class="panel-header">
+        <i data-lucide="book-open"></i>
+        <h2>Cloze Test Passage</h2>
+      </div>
+
+      <!-- Test Selector (Choose from local bank) -->
+      <div class="generator-box">
+        <div class="part-badge">Part 7</div><br/>
+        <form id="form-generator" class="generator-form">
+          <div class="input-group">
+            <label for="topic-select">Select a test from the bank</label>
+            <select id="topic-select" required>
+              <option value="">-- Choose a test --</option>
+              <option value="daily_life">Daily Life</option>
+              <option value="education">Education</option>
+              <option value="technology">Technology</option>
+              <option value="environment">Environment</option>
+              <option value="health">Health</option>
+              <option value="sports">Sports</option>
+              <option value="travel">Travel</option>
+              <option value="culture">Culture</option>
+              <option value="food">Food</option>
+              <option value="nature">Nature</option>
+              <option value="science">Science</option>
+              <option value="history">History</option>
+              <option value="art">Art</option>
+              <option value="music">Music</option>
+              <option value="literature">Literature</option>
+              <option value="geography">Geography</option>
+              <option value="weather">Weather</option>
+              <option value="animals">Animals</option>
+              <option value="plants">Plants</option>
+              <option value="space">Space</option>
+              <option value="transportation">Transportation</option>
+              <option value="communication">Communication</option>
+              <option value="work">Work</option>
+              <option value="family">Family</option>
+              <option value="friendship">Friendship</option>
+              <option value="hobbies">Hobbies</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="shopping">Shopping</option>
+              <option value="money">Money</option>
+              <option value="time">Time</option>
+              <option value="emotions">Emotions</option>
+              <option value="dreams">Dreams</option>
+              <option value="memories">Memories</option>
+              <option value="future">Future</option>
+              <option value="past">Past</option>
+              <option value="cities">Cities</option>
+              <option value="countries">Countries</option>
+              <option value="languages">Languages</option>
+              <option value="customs">Customs</option>
+              <option value="festivals">Festivals</option>
+              <option value="buildings">Buildings</option>
+              <option value="monuments">Monuments</option>
+              <option value="museums">Museums</option>
+              <option value="libraries">Libraries</option>
+              <option value="schools">Schools</option>
+              <option value="hospitals">Hospitals</option>
+              <option value="restaurants">Restaurants</option>
+              <option value="hotels">Hotels</option>
+              <option value="parks">Parks</option>
+              <option value="beaches">Beaches</option>
+            </select>
+          </div>
+          <button type="submit" id="btn-generate" class="btn btn-primary">
+            <i data-lucide="play"></i>
+            <span>Start Test</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Cloze Content Container -->
+      <div id="cloze-container" class="cloze-container hidden">
+        <!-- Skeleton Loader (Shown during generation) -->
+        <div id="cloze-skeleton" class="skeleton-container hidden">
+          <div class="skeleton-title pulse"></div>
+          <div class="skeleton-image pulse"></div>
+          <div class="skeleton-text-block">
+            <div class="skeleton-line pulse"></div>
+            <div class="skeleton-line pulse"></div>
+            <div class="skeleton-line pulse"></div>
+            <div class="skeleton-line pulse"></div>
+          </div>
+          <div class="skeleton-text-block">
+            <div class="skeleton-line pulse"></div>
+            <div class="skeleton-line pulse"></div>
+            <div class="skeleton-line pulse"></div>
+          </div>
+        </div>
+
+        <!-- Real Cloze Content -->
+        <div id="cloze-content" class="cloze-content-real">
+          <h3 id="cloze-title" class="cloze-title-text"></h3>
+          <div id="cloze-instructions" class="cloze-instructions"></div>
+          <div class="cloze-image-wrapper">
+            <img id="cloze-image" src="" alt="Cloze Context Illustration" class="cloze-img">
+            <div id="image-skeleton" class="skeleton-image-inline pulse hidden"></div>
+          </div>
+          <div id="cloze-text" class="cloze-text-container">
+            <!-- Dynamic cloze paragraphs go here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Welcome Placeholder (When app is opened and no test is loaded) -->
+      <div id="welcome-box" class="welcome-box">
+        <div class="welcome-illustration">
+          <i data-lucide="book-open-check"></i>
+        </div>
+        <h3>Ready to Practice?</h3>
+        <p>Select a test from the bank above to practice Part 7 of the ICFES Saber 11 English exam. La lectura contextual o crítica es el nivel avanzado de lectura en la que el lector vincula la información del texto con el entorno social, histórico, cultural y personal en el que fue escrito o en el que se lee. No solo se entiende lo que dice el autor (literal) o lo que sugiere (inferencial), sino que se evalúa el porqué, el para qué y desde dónde.</p>
+      </div>
+    </section>
+
+    <!-- Right Panel: Questions and Test Control -->
+    <section class="panel right-panel">
+      
+      <!-- Top Bar: Progress and Test Bank toggle -->
+      <div class="panel-header-right">
+        <div class="title-with-icon">
+          <i data-lucide="clipboard-list"></i>
+          <h2>Questions</h2>
+        </div>
+        <button id="btn-toggle-bank" class="btn btn-secondary btn-sm">
+          <i data-lucide="folder-open"></i>
+          <span>Test Bank</span>
+        </button>
+      </div>
+
+      <!-- Test Bank Drawer / Panel (Initially hidden) -->
+      <div id="test-bank-container" class="test-bank-container hidden">
+        <h3>Saved Tests</h3>
+        <ul id="test-bank-list" class="test-bank-list">
+          <!-- Dynamically populated -->
+        </ul>
+        <div id="test-bank-empty" class="test-bank-empty">
+          <p>No tests saved in your local database yet.</p>
+        </div>
+      </div>
+
+      <!-- Progress Meter (Visible when test is running) -->
+      <div id="progress-container" class="progress-container hidden">
+        <div class="progress-info">
+          <span id="progress-text">Questions Progress: 0 / 5</span>
+          <span id="progress-percentage">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Questions List / Workspace -->
+      <div id="questions-workspace" class="questions-workspace hidden">
+        <!-- Questions Skeleton -->
+        <div id="questions-skeleton" class="skeleton-container hidden">
+          <div class="skeleton-question pulse"></div>
+          <div class="skeleton-question pulse"></div>
+          <div class="skeleton-question pulse"></div>
+        </div>
+
+        <!-- Real Questions Form -->
+        <form id="form-test" class="form-test-container">
+          <div id="questions-list" class="questions-list-real">
+            <!-- Dynamic questions go here -->
+          </div>
+          <div class="test-actions">
+            <button type="submit" id="btn-submit-test" class="btn btn-success btn-large">
+              <i data-lucide="check-circle-2"></i>
+              <span>Submit & Grade</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Panel Placeholder (No active test) -->
+      <div id="questions-placeholder" class="questions-placeholder">
+        <div class="placeholder-icon">
+          <i data-lucide="shield-question"></i>
+        </div>
+        <p>Select a test from the bank first. The questions will appear here once the test is loaded.</p>
+      </div>
+       <p style="text-align: right; font-size: 9px;">Herramienta diseñada por el profesor <b>Édgar Herrera</b> con el apoyo de la IA agéntica <b><a href="https://devin.ai/desktop"> Windsurf </a></b></p>
+    </section>
+
+  </main>
+
+
+  <!-- Modal 2: Results & Feedback Modal -->
+  <div id="results-modal" class="modal-overlay hidden">
+    <div class="modal-content card modal-large">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="award" class="accent-icon"></i>
+          <h2>Test Results & Performance</h2>
+        </div>
+        <button id="btn-close-results" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Score Card Summary -->
+        <div class="results-summary-card">
+          <div class="result-score-circle">
+            <span id="result-score-fraction">4/5</span>
+            <span class="score-label">Score</span>
+          </div>
+          <div class="result-performance">
+            <h3>Performance Level: <span id="performance-badge" class="badge">A2</span></h3>
+            <p id="performance-desc">Comprende frases y expresiones de uso frecuente relacionadas con áreas de relevancia inmediata.</p>
+          </div>
+        </div>
+
+        <!-- Meta Data (Time spent, correct percentage) -->
+        <div class="results-meta-grid">
+          <div class="meta-item">
+            <i data-lucide="clock"></i>
+            <div>
+              <span>Time Spent</span>
+              <strong id="result-time-spent">2:34</strong>
+            </div>
+          </div>
+          <div class="meta-item">
+            <i data-lucide="percent"></i>
+            <div>
+              <span>Accuracy</span>
+              <strong id="result-accuracy">80%</strong>
+            </div>
+          </div>
+          <div class="meta-item">
+            <i data-lucide="book-check"></i>
+            <div>
+              <span>Saber 11 Match</span>
+              <strong>Parte 7 Inglés</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question review -->
+        <div class="results-review-section">
+          <h3>Question Review</h3>
+          <div id="results-review-list" class="results-review-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button id="btn-export-pdf" class="btn btn-success">
+          <i data-lucide="download"></i>
+          <span>Export PDF Report</span>
+        </button>
+        <button id="btn-close-results-footer" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       SABER 11 - ENGLISH SIMULATOR ENGINE (PART 7 CLOZE TEST)
+       ========================================================================== */
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize Lucide Icons
+      lucide.createIcons();
+
+      // --------------------------------------------------------------------------
+      // Application State
+      // --------------------------------------------------------------------------
+      const state = {
+        currentTest: null,       // Active test object
+        userAnswers: {},         // User answers mapping: { 1: 'A', 2: 'B', ... }
+        timerInterval: null,     // Interval ID for timer
+        timeSpentSeconds: 0,     // Total seconds spent on current test
+        timeLeftSeconds: 300,    // 5 minutes timer
+        testBank: JSON.parse(localStorage.getItem('saber11_part7_test_bank')) || []
+      };
+
+      // Performance levels descriptions (ICFES official scaling)
+      const performanceLevels = {
+        'A-': {
+          title: 'Nivel A-',
+          desc: 'El estudiante demuestra un desempeño mínimo en inglés. Comprende palabras y frases muy sencillas y aisladas en textos cortos.'
+        },
+        'A1': {
+          title: 'Nivel A1 (Principiante)',
+          desc: 'El estudiante comprende y utiliza expresiones cotidianas muy frecuentes y frases sencillas dirigidas a satisfacer necesidades de tipo inmediato.'
+        },
+        'A2': {
+          title: 'Nivel A2 (Básico)',
+          desc: 'El estudiante comprende frases y expresiones de uso frecuente relacionadas con áreas de experiencia que le son especialmente relevantes (información básica).'
+        },
+        'B1': {
+          title: 'Nivel B1 (Pre-intermedio)',
+          desc: 'El estudiante es capaz de comprender los puntos principales de textos claros y en lengua estándar si tratan sobre cuestiones conocidas.'
+        }
+      };
+
+      // --------------------------------------------------------------------------
+      // System Prompt Configuration (Part 7 Cloze Test)
+      // --------------------------------------------------------------------------
+      const part7SystemPrompt = {
+        id: "reading.part7.generator",
+        version: "2.0",
+        role: "You are an expert psychometrician specialized in designing English Reading items cloze test for Saber 11 (ICFES).",
+        objective: [
+          "Generate authentic Part 7 reading cloze test passages.",
+          "Generate one Example item (0).",
+          "Generate five scored items (1–5).",
+          "Ensure every blank evaluates one linguistic phenomenon.",
+          "Produce distractors that are equally plausible."
+        ],
+        constraints: [
+          "Never generate isolated grammar exercises.",
+          "Every answer must depend on the reading context.",
+          "Only one option may be correct.",
+          "The passage must read naturally after inserting the correct answers."
+        ]
+      };
+
+      const part7Rules = {
+        text: {
+          minWords: 220,
+          maxWords: 250,
+          paragraphs: 4,
+          tone: ["informative", "neutral", "natural"]
+        },
+        example: {
+          required: true,
+          position: "before_question_1",
+          number: 0,
+          scored: false,
+          purpose: "Demonstrate how to answer the exercise.",
+          correctAnswerMustBeMarked: true,
+          blankLabel: "(0)"
+        },
+        items: {
+          example: 1,
+          questions: 5,
+          difficulty: "B1",
+          oneBlankPerSentence: true
+        },
+        skills: [
+          "grammar",
+          "vocabulary",
+          "collocations",
+          "cohesion",
+          "coherence",
+          "reference",
+          "logical relation"
+        ]
+      };
+
+      const part7Validator = {
+        validation: [
+          { rule: "Only one correct option." },
+          { rule: "Every distractor is plausible." },
+          { rule: "Correct answer preserves coherence." },
+          { rule: "Passage remains natural after inserting answers." },
+          { rule: "Blank evaluates only one linguistic phenomenon." }
+        ],
+        rejectIf: [
+          "Two possible answers",
+          "Distractor obviously impossible",
+          "Artificial English",
+          "Translation from Spanish",
+          "Repeated option type"
+        ]
+      };
+
+      const part7OutputSchema = {
+        title: "",
+        instructions: "",
+        text: "",
+        example: {
+          number: 0,
+          blank: "(0)",
+          question: "",
+          options: [
+            { letter: "A", text: "", correct: true },
+            { letter: "B", text: "", correct: false },
+            { letter: "C", text: "", correct: false },
+            { letter: "D", text: "", correct: false }
+          ],
+          scored: false,
+          competency: "",
+          linguisticFocus: ""
+        },
+        questions: [
+          {
+            number: 1,
+            blank: "(1)",
+            answer: "A",
+            competency: "",
+            linguisticFocus: "",
+            options: []
+          }
+        ]
+      };
+
+      // --------------------------------------------------------------------------
+      // DOM Elements
+      // --------------------------------------------------------------------------
+      const elements = {
+        // Header controls
+        timerDisplay: document.getElementById('timer-display'),
+        timerText: document.getElementById('timer-text'),
+        btnThemeToggle: document.getElementById('btn-theme-toggle'),
+        themeIconLight: document.getElementById('theme-icon-light'),
+        themeIconDark: document.getElementById('theme-icon-dark'),
+
+        // Left Panel: Generator & Cloze
+        formGenerator: document.getElementById('form-generator'),
+        topicSelect: document.getElementById('topic-select'),
+        btnGenerate: document.getElementById('btn-generate'),
+        welcomeBox: document.getElementById('welcome-box'),
+        clozeContainer: document.getElementById('cloze-container'),
+        clozeSkeleton: document.getElementById('cloze-skeleton'),
+        clozeContent: document.getElementById('cloze-content'),
+        clozeTitle: document.getElementById('cloze-title'),
+        clozeInstructions: document.getElementById('cloze-instructions'),
+        clozeImage: document.getElementById('cloze-image'),
+        imageSkeleton: document.getElementById('image-skeleton'),
+        clozeText: document.getElementById('cloze-text'),
+
+        // Right Panel: Questions & Progress
+        btnToggleBank: document.getElementById('btn-toggle-bank'),
+        testBankContainer: document.getElementById('test-bank-container'),
+        testBankList: document.getElementById('test-bank-list'),
+        testBankEmpty: document.getElementById('test-bank-empty'),
+        progressContainer: document.getElementById('progress-container'),
+        progressText: document.getElementById('progress-text'),
+        progressBarFill: document.getElementById('progress-bar-fill'),
+        questionsWorkspace: document.getElementById('questions-workspace'),
+        questionsSkeleton: document.getElementById('questions-skeleton'),
+        formTest: document.getElementById('form-test'),
+        questionsList: document.getElementById('questions-list'),
+        btnSubmitTest: document.getElementById('btn-submit-test'),
+        questionsPlaceholder: document.getElementById('questions-placeholder'),
+
+
+        // Modal: Results & Feedback
+        resultsModal: document.getElementById('results-modal'),
+        resultScoreFraction: document.getElementById('result-score-fraction'),
+        performanceBadge: document.getElementById('performance-badge'),
+        performanceDesc: document.getElementById('performance-desc'),
+        resultTimeSpent: document.getElementById('result-time-spent'),
+        resultAccuracy: document.getElementById('result-accuracy'),
+        resultsReviewList: document.getElementById('results-review-list'),
+        btnExportPdf: document.getElementById('btn-export-pdf'),
+        btnCloseResults: document.getElementById('btn-close-results'),
+        btnCloseResultsFooter: document.getElementById('btn-close-results-footer')
+      };
+
+      // --------------------------------------------------------------------------
+      // Initialization & Theme Setup
+      // --------------------------------------------------------------------------
+      function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'dark-theme';
+        document.body.className = savedTheme;
+        if (savedTheme === 'light-theme') {
+          elements.themeIconLight.classList.add('hidden');
+          elements.themeIconDark.classList.remove('hidden');
+        } else {
+          elements.themeIconLight.classList.remove('hidden');
+          elements.themeIconDark.classList.add('hidden');
+        }
+      }
+      initTheme();
+
+      // Theme Toggle
+      elements.btnThemeToggle.addEventListener('click', () => {
+        if (document.body.classList.contains('dark-theme')) {
+          document.body.classList.remove('dark-theme');
+          document.body.classList.add('light-theme');
+          localStorage.setItem('theme', 'light-theme');
+          elements.themeIconLight.classList.add('hidden');
+          elements.themeIconDark.classList.remove('hidden');
+        } else {
+          document.body.classList.remove('light-theme');
+          document.body.classList.add('dark-theme');
+          localStorage.setItem('theme', 'dark-theme');
+          elements.themeIconLight.classList.remove('hidden');
+          elements.themeIconDark.classList.add('hidden');
+        }
+      });
+
+      // Render Saved Tests in Bank list
+      updateTestBankUI();
+
+      // --------------------------------------------------------------------------
+      // Modal Handlers
+      // --------------------------------------------------------------------------
+      function openModal(modal) {
+        modal.classList.remove('hidden');
+      }
+
+      function closeModal(modal) {
+        modal.classList.add('hidden');
+      }
+
+      elements.btnCloseResults.addEventListener('click', () => closeModal(elements.resultsModal));
+      elements.btnCloseResultsFooter.addEventListener('click', () => closeModal(elements.resultsModal));
+
+      // Close modals clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target === elements.resultsModal) closeModal(elements.resultsModal);
+      });
+
+
+      // --------------------------------------------------------------------------
+      // Test Bank Operations
+      // --------------------------------------------------------------------------
+      function saveTestToBank(testObj) {
+        // Check if it already exists to avoid duplicates
+        if (state.testBank.some(t => t.title === testObj.title)) return;
+        
+        state.testBank.unshift(testObj); // Put newest first
+        // Limit to last 10 tests
+        if (state.testBank.length > 10) {
+          state.testBank.pop();
+        }
+        localStorage.setItem('saber11_part7_test_bank', JSON.stringify(state.testBank));
+        updateTestBankUI();
+      }
+
+      function updateTestBankUI() {
+        elements.testBankList.innerHTML = '';
+        if (state.testBank.length === 0) {
+          elements.testBankEmpty.classList.remove('hidden');
+          return;
+        }
+
+        elements.testBankEmpty.classList.add('hidden');
+        state.testBank.forEach((test, index) => {
+          const li = document.createElement('li');
+          li.className = 'test-bank-item';
+          
+          const dateStr = new Date(test.timestamp).toLocaleDateString();
+          li.innerHTML = `
+            <div class="bank-item-info">
+              <span class="bank-item-title">${test.title}</span>
+              <span class="bank-item-meta">Topic: ${test.topic} | ${dateStr}</span>
+            </div>
+            <button class="btn btn-secondary btn-sm btn-delete-test" data-index="${index}" title="Eliminar">
+              <i data-lucide="trash-2" style="width: 14px; height: 14px; color: var(--danger)"></i>
+            </button>
+          `;
+
+          // Load test when clicking item
+          li.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-delete-test')) return; // Ignore delete click
+            loadTest(test);
+          });
+
+          // Delete test handler
+          const deleteBtn = li.querySelector('.btn-delete-test');
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteTestFromBank(index);
+          });
+
+          elements.testBankList.appendChild(li);
+        });
+        
+        lucide.createIcons();
+      }
+
+      function deleteTestFromBank(index) {
+        state.testBank.splice(index, 1);
+        localStorage.setItem('saber11_part7_test_bank', JSON.stringify(state.testBank));
+        updateTestBankUI();
+        showNotification('Prueba eliminada del banco.', 'info');
+      }
+
+      elements.btnToggleBank.addEventListener('click', () => {
+        elements.testBankContainer.classList.toggle('hidden');
+      });
+
+      // --------------------------------------------------------------------------
+      // Test Bank Data (Local Offline Database)
+      // --------------------------------------------------------------------------
+      const localTestBank = {
+        daily_life: [
+          {
+            id: 'daily_001',
+            title: 'DAILY ROUTINES AND HABITS',
+            topic: 'Daily Life',
+            instructions: 'Read the text below and choose the correct option for each blank.',
+            text: 'Many people believe that having a consistent daily routine is essential (0) maintaining good health and productivity. When you wake up at the same time every day, your body develops a natural rhythm (1) helps you feel more energized throughout the day. Starting your morning with a healthy breakfast provides the nutrients (2) body needs to function properly.\n\nAfter breakfast, it is important to engage (3) some form of physical activity. Exercise not only keeps you fit but also improves your mental health by releasing endorphins. Many people prefer to exercise in the morning because it gives them a sense of accomplishment (4) the day has even begun.\n\nThroughout the day, taking short breaks is crucial (5) maintaining focus and preventing burnout. Working for long periods without rest can actually decrease productivity. Instead, try to work in focused intervals with brief breaks in between. This approach, known (6) the Pomodoro Technique, has been proven effective by many professionals.\n\nIn the evening, winding down properly is just as important as starting your day right. Avoiding screens before bed can help improve sleep quality. Instead, try reading a book or practicing meditation. These activities calm the mind and prepare your body (7) a restful night of sleep. By following these simple habits, you can create a balanced lifestyle that promotes both physical and mental well-being.\n\nRemember that consistency is key. It takes time to develop new habits, so be patient (8) yourself. Small changes made gradually can lead (9) significant improvements over time. The goal is not perfection but progress towards a healthier and more fulfilling daily life.',
+            imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Daily Routine Illustration</text></svg>',
+            example: {
+              number: 0,
+              blank: '(0)',
+              question: 'What word best completes blank (0)?',
+              options: [
+                { letter: 'A', text: 'for', correct: true },
+                { letter: 'B', text: 'to', correct: false },
+                { letter: 'C', text: 'at', correct: false },
+                { letter: 'D', text: 'in', correct: false }
+              ],
+              scored: false,
+              competency: 'grammatical competence',
+              linguisticFocus: 'preposition'
+            },
+            questions: [
+              { number: 1, blank: '(1)', question: 'What word best completes blank (1)?', answer: 'A', competency: 'discourse competence', linguisticFocus: 'relative clause', options: [{ letter: 'A', text: 'that', correct: true }, { letter: 'B', text: 'which', correct: false }, { letter: 'C', text: 'what', correct: false }, { letter: 'D', text: 'who', correct: false }] },
+              { number: 2, blank: '(2)', question: 'What word best completes blank (2)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'possessive', options: [{ letter: 'A', text: 'your', correct: false }, { letter: 'B', text: 'the', correct: true }, { letter: 'C', text: 'a', correct: false }, { letter: 'D', text: 'this', correct: false }] },
+              { number: 3, blank: '(3)', question: 'What word best completes blank (3)?', answer: 'A', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'in', correct: true }, { letter: 'B', text: 'on', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'with', correct: false }] },
+              { number: 4, blank: '(4)', question: 'What word best completes blank (4)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'conjunction', options: [{ letter: 'A', text: 'after', correct: false }, { letter: 'B', text: 'before', correct: false }, { letter: 'C', text: 'before', correct: true }, { letter: 'D', text: 'while', correct: false }] },
+              { number: 5, blank: '(5)', question: 'What word best completes blank (5)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'for', correct: true }, { letter: 'C', text: 'to', correct: false }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 6, blank: '(6)', question: 'What word best completes blank (6)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'as', correct: true }, { letter: 'B', text: 'like', correct: false }, { letter: 'C', text: 'for', correct: false }, { letter: 'D', text: 'to', correct: false }] },
+              { number: 7, blank: '(7)', question: 'What word best completes blank (7)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'to', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'with', correct: false }] },
+              { number: 8, blank: '(8)', question: 'What word best completes blank (8)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'to', correct: false }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'with', correct: true }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 9, blank: '(9)', question: 'What word best completes blank (9)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'to', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'in', correct: false }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 10, blank: '(10)', question: 'What word best completes blank (10)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'for', correct: false }, { letter: 'B', text: 'to', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'with', correct: false }] }
+            ]
+          }
+        ],
+        environment: [
+          {
+            id: 'env_001',
+            title: 'CLIMATE CHANGE AND ITS IMPACTS',
+            topic: 'Environment',
+            instructions: 'Read the text below and choose the correct option for each blank.',
+            text: 'Climate change is one of the most pressing issues (0) our planet today. Scientists have observed that global temperatures have been rising steadily over the past century. This phenomenon is primarily caused by the emission of greenhouse gases (1) carbon dioxide and methane into the atmosphere. These gases trap heat and prevent it from escaping into space, creating a (2) effect that warms the Earth.\n\nThe consequences of climate change are far-reaching and (3). Glaciers are melting at alarming rates, causing sea levels to rise and threatening coastal communities worldwide. Extreme weather events such as hurricanes, droughts, and floods are becoming more frequent and (4). Additionally, many plant and animal species are struggling to adapt to the changing conditions, leading to biodiversity loss.\n\nHowever, there is still hope if we take immediate action. Governments and individuals can reduce their carbon footprint by investing in renewable energy sources (5) solar and wind power. Planting trees and protecting forests can also help absorb carbon dioxide from the atmosphere. Education and awareness are crucial (6) driving the necessary changes to combat this global challenge.\n\nSmall changes in our daily lives can make a significant difference. By reducing waste, conserving water, and choosing sustainable products, we can all contribute (7) a healthier planet. The time to act is now, (8) the sake of future generations and the (9) of our Earth. We must work together (10) ensure a sustainable future for all.',
+            imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Climate Change Illustration</text></svg>',
+            example: {
+              number: 0,
+              blank: '(0)',
+              question: 'What word best completes blank (0)?',
+              options: [
+                { letter: 'A', text: 'facing', correct: true },
+                { letter: 'B', text: 'faced', correct: false },
+                { letter: 'C', text: 'face', correct: false },
+                { letter: 'D', text: 'faces', correct: false }
+              ],
+              scored: false,
+              competency: 'grammatical competence',
+              linguisticFocus: 'present continuous'
+            },
+            questions: [
+              {
+                number: 1,
+                blank: '(1)',
+                question: 'What word best completes blank (1)?',
+                answer: 'A',
+                competency: 'lexical knowledge',
+                linguisticFocus: 'collocation',
+                options: [
+                  { letter: 'A', text: 'such as', correct: true },
+                  { letter: 'B', text: 'like as', correct: false },
+                  { letter: 'C', text: 'as like', correct: false },
+                  { letter: 'D', text: 'such like', correct: false }
+                ]
+              },
+              {
+                number: 2,
+                blank: '(2)',
+                question: 'What word best completes blank (2)?',
+                answer: 'B',
+                competency: 'lexical knowledge',
+                linguisticFocus: 'collocation',
+                options: [
+                  { letter: 'A', text: 'green', correct: false },
+                  { letter: 'B', text: 'greenhouse', correct: true },
+                  { letter: 'C', text: 'glass', correct: false },
+                  { letter: 'D', text: 'house', correct: false }
+                ]
+              },
+              {
+                number: 3,
+                blank: '(3)',
+                question: 'What word best completes blank (3)?',
+                answer: 'C',
+                competency: 'discourse competence',
+                linguisticFocus: 'cohesion',
+                options: [
+                  { letter: 'A', text: 'limited', correct: false },
+                  { letter: 'B', text: 'small', correct: false },
+                  { letter: 'C', text: 'severe', correct: true },
+                  { letter: 'D', text: 'tiny', correct: false }
+                ]
+              },
+              {
+                number: 4,
+                blank: '(4)',
+                question: 'What word best completes blank (4)?',
+                answer: 'A',
+                competency: 'grammatical competence',
+                linguisticFocus: 'comparative',
+                options: [
+                  { letter: 'A', text: 'intense', correct: true },
+                  { letter: 'B', text: 'more intense', correct: false },
+                  { letter: 'C', text: 'intenser', correct: false },
+                  { letter: 'D', text: 'most intense', correct: false }
+                ]
+              },
+              {
+                number: 5,
+                blank: '(5)',
+                question: 'What word best completes blank (5)?',
+                answer: 'B',
+                competency: 'lexical knowledge',
+                linguisticFocus: 'collocation',
+                options: [
+                  { letter: 'A', text: 'like', correct: false },
+                  { letter: 'B', text: 'such as', correct: true },
+                  { letter: 'C', text: 'as', correct: false },
+                  { letter: 'D', text: 'including', correct: false }
+                ]
+              },
+              {
+                number: 6,
+                blank: '(6)',
+                question: 'What word best completes blank (6)?',
+                answer: 'A',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'in', correct: true },
+                  { letter: 'B', text: 'for', correct: false },
+                  { letter: 'C', text: 'at', correct: false },
+                  { letter: 'D', text: 'on', correct: false }
+                ]
+              },
+              {
+                number: 7,
+                blank: '(7)',
+                question: 'What word best completes blank (7)?',
+                answer: 'B',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'for', correct: false },
+                  { letter: 'B', text: 'to', correct: true },
+                  { letter: 'C', text: 'at', correct: false },
+                  { letter: 'D', text: 'with', correct: false }
+                ]
+              },
+              {
+                number: 8,
+                blank: '(8)',
+                question: 'What word best completes blank (8)?',
+                answer: 'A',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'for', correct: true },
+                  { letter: 'B', text: 'to', correct: false },
+                  { letter: 'C', text: 'with', correct: false },
+                  { letter: 'D', text: 'by', correct: false }
+                ]
+              },
+              {
+                number: 9,
+                blank: '(9)',
+                question: 'What word best completes blank (9)?',
+                answer: 'C',
+                competency: 'lexical knowledge',
+                linguisticFocus: 'vocabulary in context',
+                options: [
+                  { letter: 'A', text: 'destruction', correct: false },
+                  { letter: 'B', text: 'end', correct: false },
+                  { letter: 'C', text: 'preservation', correct: true },
+                  { letter: 'D', text: 'loss', correct: false }
+                ]
+              },
+              {
+                number: 10,
+                blank: '(10)',
+                question: 'What word best completes blank (10)?',
+                answer: 'B',
+                competency: 'grammatical competence',
+                linguisticFocus: 'infinitive',
+                options: [
+                  { letter: 'A', text: 'to ensuring', correct: false },
+                  { letter: 'B', text: 'to ensure', correct: true },
+                  { letter: 'C', text: 'ensure', correct: false },
+                  { letter: 'D', text: 'ensuring', correct: false }
+                ]
+              }
+            ]
+          }
+        ],
+        education: [
+          {
+            id: 'edu_001',
+            title: 'THE IMPORTANCE OF LIFELONG LEARNING',
+            topic: 'Education',
+            instructions: 'Read the text below and choose the correct option for each blank.',
+            text: 'Education is often considered the foundation (0) personal and professional success. However, learning should not stop after graduation. In today\'s rapidly changing world, the concept of lifelong learning has become increasingly important. This means continuously acquiring new skills and knowledge throughout one\'s entire life.\n\nThe job market is evolving (1) an unprecedented pace. Technologies that were cutting-edge a few years ago may now be obsolete. To remain competitive, workers must adapt and learn new skills regularly. This is especially true in fields (2) technology, healthcare, and finance.\n\nLifelong learning also enriches personal life. Learning a new language, instrument, or hobby can bring joy and satisfaction. It keeps the mind sharp and can even help prevent cognitive decline (3) older age. Many studies have shown that mentally stimulating activities can improve memory and overall brain health.\n\nFortunately, there are more opportunities than ever to learn. Online platforms offer courses on virtually any subject. Many of these are free or very affordable. Public libraries also provide access (4) books, workshops, and other educational resources. Community centers often host classes on various topics.\n\nThe key to successful lifelong learning is curiosity. Maintaining a genuine interest (5) the world around you makes learning enjoyable rather than a chore. Set small, achievable goals for yourself. Celebrate your progress along the way. Remember that every expert was once a beginner.\n\nIn conclusion, education is a journey, not a destination. By embracing lifelong learning, you open yourself (6) endless possibilities for growth and discovery. Whether for career advancement or personal enrichment, the benefits of continuous learning are undeniable. Start today, and you may be surprised (7) how much you can achieve.',
+            imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Education Illustration</text></svg>',
+            example: {
+              number: 0,
+              blank: '(0)',
+              question: 'What word best completes blank (0)?',
+              options: [
+                { letter: 'A', text: 'of', correct: true },
+                { letter: 'B', text: 'for', correct: false },
+                { letter: 'C', text: 'to', correct: false },
+                { letter: 'D', text: 'in', correct: false }
+              ],
+              scored: false,
+              competency: 'grammatical competence',
+              linguisticFocus: 'preposition'
+            },
+            questions: [
+              { number: 1, blank: '(1)', question: 'What word best completes blank (1)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'at', correct: true }, { letter: 'B', text: 'in', correct: false }, { letter: 'C', text: 'on', correct: false }, { letter: 'D', text: 'with', correct: false }] },
+              { number: 2, blank: '(2)', question: 'What word best completes blank (2)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'like', correct: false }, { letter: 'B', text: 'such as', correct: true }, { letter: 'C', text: 'as', correct: false }, { letter: 'D', text: 'including', correct: false }] },
+              { number: 3, blank: '(3)', question: 'What word best completes blank (3)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'on', correct: false }, { letter: 'B', text: 'at', correct: false }, { letter: 'C', text: 'in', correct: true }, { letter: 'D', text: 'during', correct: false }] },
+              { number: 4, blank: '(4)', question: 'What word best completes blank (4)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'to', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'with', correct: false }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 5, blank: '(5)', question: 'What word best completes blank (5)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'on', correct: false }, { letter: 'B', text: 'in', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'for', correct: false }] },
+              { number: 6, blank: '(6)', question: 'What word best completes blank (6)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'to', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'with', correct: false }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 7, blank: '(7)', question: 'What word best completes blank (7)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'on', correct: false }, { letter: 'B', text: 'with', correct: false }, { letter: 'C', text: 'at', correct: true }, { letter: 'D', text: 'in', correct: false }] },
+              { number: 8, blank: '(8)', question: 'What word best completes blank (8)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'by', correct: false }, { letter: 'B', text: 'with', correct: true }, { letter: 'C', text: 'through', correct: false }, { letter: 'D', text: 'via', correct: false }] },
+              { number: 9, blank: '(9)', question: 'What word best completes blank (9)?', answer: 'A', competency: 'grammatical competence', linguisticFocus: 'modal verb', options: [{ letter: 'A', text: 'can', correct: true }, { letter: 'B', text: 'could', correct: false }, { letter: 'C', text: 'may', correct: false }, { letter: 'D', text: 'might', correct: false }] },
+              { number: 10, blank: '(10)', question: 'What word best completes blank (10)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'by', correct: true }, { letter: 'C', text: 'with', correct: false }, { letter: 'D', text: 'through', correct: false }] }
+            ]
+          }
+        ],
+        health: [
+          {
+            id: 'health_001',
+            title: 'HEALTHY EATING HABITS',
+            topic: 'Health',
+            instructions: 'Read the text below and choose the correct option for each blank.',
+            text: 'Maintaining a healthy diet is essential (0) overall well-being and disease prevention. A balanced diet provides the nutrients your body needs to function properly. It includes a variety of foods from all food groups: fruits, vegetables, grains, protein, and dairy.\n\nMany people struggle (1) healthy eating due to busy lifestyles and the availability of processed foods. However, making small changes can have a significant impact. Start by adding more fruits and vegetables to your meals. These foods are rich (2) vitamins, minerals, and fiber.\n\nIt is also important to stay hydrated. Drinking enough water throughout the day helps maintain bodily functions. Sugary drinks should be limited (3) they contain empty calories without nutritional value. Instead, opt for water, herbal tea, or natural fruit juices.\n\nPortion control is another key aspect of healthy eating. Even healthy foods can lead (4) weight gain if consumed in excess. Listen to your body\'s hunger and fullness signals. Eating slowly can help you recognize when you are satisfied.\n\nPlanning meals in advance can help you make better choices. When you have healthy options readily available, you are less likely (5) resort to unhealthy snacks. Cooking at home allows you to control ingredients and avoid excessive salt, sugar, and fat.\n\nRemember that healthy eating is not about strict restrictions or deprivation. It is about making informed choices that nourish your body. Allow yourself occasional treats in moderation. The goal is to develop sustainable habits that you can maintain (6) the long term.\n\nBy adopting these healthy eating habits, you can improve your energy levels, mood, and overall health. Your body will thank you for the care and attention you provide (7) it. Start today, and enjoy the benefits of a healthier lifestyle.',
+            imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Healthy Eating Illustration</text></svg>',
+            example: {
+              number: 0,
+              blank: '(0)',
+              question: 'What word best completes blank (0)?',
+              options: [
+                { letter: 'A', text: 'for', correct: true },
+                { letter: 'B', text: 'to', correct: false },
+                { letter: 'C', text: 'at', correct: false },
+                { letter: 'D', text: 'in', correct: false }
+              ],
+              scored: false,
+              competency: 'grammatical competence',
+              linguisticFocus: 'preposition'
+            },
+            questions: [
+              { number: 1, blank: '(1)', question: 'What word best completes blank (1)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'on', correct: false }, { letter: 'B', text: 'with', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'in', correct: false }] },
+              { number: 2, blank: '(2)', question: 'What word best completes blank (2)?', answer: 'A', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'in', correct: true }, { letter: 'B', text: 'with', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'of', correct: false }] },
+              { number: 3, blank: '(3)', question: 'What word best completes blank (3)?', answer: 'C', competency: 'discourse competence', linguisticFocus: 'conjunction', options: [{ letter: 'A', text: 'because', correct: false }, { letter: 'B', text: 'so', correct: false }, { letter: 'C', text: 'because', correct: true }, { letter: 'D', text: 'therefore', correct: false }] },
+              { number: 4, blank: '(4)', question: 'What word best completes blank (4)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'for', correct: false }, { letter: 'B', text: 'to', correct: true }, { letter: 'C', text: 'in', correct: false }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 5, blank: '(5)', question: 'What word best completes blank (5)?', answer: 'A', competency: 'grammatical competence', linguisticFocus: 'infinitive', options: [{ letter: 'A', text: 'to', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'in', correct: false }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 6, blank: '(6)', question: 'What word best completes blank (6)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'for', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'on', correct: false }] },
+              { number: 7, blank: '(7)', question: 'What word best completes blank (7)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'relative pronoun', options: [{ letter: 'A', text: 'for', correct: false }, { letter: 'B', text: 'to', correct: false }, { letter: 'C', text: 'to', correct: true }, { letter: 'D', text: 'with', correct: false }] },
+              { number: 8, blank: '(8)', question: 'What word best completes blank (8)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'nutritious', correct: true }, { letter: 'B', text: 'nutrition', correct: false }, { letter: 'C', text: 'nutrient', correct: false }, { letter: 'D', text: 'nutrients', correct: false }] },
+              { number: 9, blank: '(9)', question: 'What word best completes blank (9)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'modal verb', options: [{ letter: 'A', text: 'must', correct: false }, { letter: 'B', text: 'should', correct: true }, { letter: 'C', text: 'can', correct: false }, { letter: 'D', text: 'would', correct: false }] },
+            ]
+          }
+        ],
+        technology: [
+          {
+            id: 'tech_001',
+            title: 'ARTIFICIAL INTELLIGENCE IN EDUCATION',
+            topic: 'Technology',
+            instructions: 'Read the text below and choose the correct option for each blank.',
+            text: 'Artificial Intelligence (AI) is transforming education in ways that were once unimaginable. (0) the integration of AI tools in classrooms, teachers can now provide personalized learning experiences for every student. These intelligent systems analyze student performance and adapt the curriculum (1) individual needs and learning styles.\n\nOne of the most significant benefits of AI in education is its ability to provide instant feedback. Students no longer have to wait days (2) their assignments to be graded. Instead, AI-powered platforms can evaluate their work in real-time, allowing them to learn from their mistakes immediately. This immediate response helps students stay motivated and engaged (3) their learning journey.\n\nMoreover, AI can help identify students who are struggling (4) specific subjects. By recognizing patterns in student data, these systems can alert teachers when a student needs extra support. This early intervention can prevent students from falling behind and ensure (5) everyone receives the help they need to succeed.\n\nHowever, some educators worry about over-reliance (6) technology. They believe that human interaction and guidance are essential components of education that cannot be replaced by machines. While AI can be a powerful tool, it should complement rather (7) replace traditional teaching methods.\n\nThe future of education will likely involve a balanced approach (8) combines the best of both worlds. Teachers will continue to play a crucial role in guiding students, while AI handles administrative tasks and provides data-driven insights. This collaboration between human educators and intelligent systems has the potential to create a more effective and (9) educational environment (10) all learners.',
+            imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">AI in Education Illustration</text></svg>',
+            example: {
+              number: 0,
+              blank: '(0)',
+              question: 'What word best completes blank (0)?',
+              options: [
+                { letter: 'A', text: 'With', correct: true },
+                { letter: 'B', text: 'For', correct: false },
+                { letter: 'C', text: 'At', correct: false },
+                { letter: 'D', text: 'In', correct: false }
+              ],
+              scored: false,
+              competency: 'grammatical competence',
+              linguisticFocus: 'preposition'
+            },
+            questions: [
+              {
+                number: 1,
+                blank: '(1)',
+                question: 'What word best completes blank (1)?',
+                answer: 'B',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'with', correct: false },
+                  { letter: 'B', text: 'to', correct: true },
+                  { letter: 'C', text: 'for', correct: false },
+                  { letter: 'D', text: 'at', correct: false }
+                ]
+              },
+              {
+                number: 2,
+                blank: '(2)',
+                question: 'What word best completes blank (2)?',
+                answer: 'A',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'for', correct: true },
+                  { letter: 'B', text: 'to', correct: false },
+                  { letter: 'C', text: 'with', correct: false },
+                  { letter: 'D', text: 'by', correct: false }
+                ]
+              },
+              {
+                number: 3,
+                blank: '(3)',
+                question: 'What word best completes blank (3)?',
+                answer: 'C',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'at', correct: false },
+                  { letter: 'B', text: 'with', correct: false },
+                  { letter: 'C', text: 'throughout', correct: true },
+                  { letter: 'D', text: 'during', correct: false }
+                ]
+              },
+              {
+                number: 4,
+                blank: '(4)',
+                question: 'What word best completes blank (4)?',
+                answer: 'B',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'at', correct: false },
+                  { letter: 'B', text: 'with', correct: true },
+                  { letter: 'C', text: 'in', correct: false },
+                  { letter: 'D', text: 'on', correct: false }
+                ]
+              },
+              {
+                number: 5,
+                blank: '(5)',
+                question: 'What word best completes blank (5)?',
+                answer: 'A',
+                competency: 'grammatical competence',
+                linguisticFocus: 'conjunction',
+                options: [
+                  { letter: 'A', text: 'that', correct: true },
+                  { letter: 'B', text: 'which', correct: false },
+                  { letter: 'C', text: 'what', correct: false },
+                  { letter: 'D', text: 'who', correct: false }
+                ]
+              },
+              {
+                number: 6,
+                blank: '(6)',
+                question: 'What word best completes blank (6)?',
+                answer: 'C',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'in', correct: false },
+                  { letter: 'B', text: 'at', correct: false },
+                  { letter: 'C', text: 'on', correct: true },
+                  { letter: 'D', text: 'with', correct: false }
+                ]
+              },
+              {
+                number: 7,
+                blank: '(7)',
+                question: 'What word best completes blank (7)?',
+                answer: 'B',
+                competency: 'grammatical competence',
+                linguisticFocus: 'conjunction',
+                options: [
+                  { letter: 'A', text: 'that', correct: false },
+                  { letter: 'B', text: 'than', correct: true },
+                  { letter: 'C', text: 'as', correct: false },
+                  { letter: 'D', text: 'then', correct: false }
+                ]
+              },
+              {
+                number: 8,
+                blank: '(8)',
+                question: 'What word best completes blank (8)?',
+                answer: 'A',
+                competency: 'discourse competence',
+                linguisticFocus: 'relative clause',
+                options: [
+                  { letter: 'A', text: 'that', correct: true },
+                  { letter: 'B', text: 'which', correct: false },
+                  { letter: 'C', text: 'what', correct: false },
+                  { letter: 'D', text: 'who', correct: false }
+                ]
+              },
+              {
+                number: 9,
+                blank: '(9)',
+                question: 'What word best completes blank (9)?',
+                answer: 'C',
+                competency: 'lexical knowledge',
+                linguisticFocus: 'vocabulary in context',
+                options: [
+                  { letter: 'A', text: 'effect', correct: false },
+                  { letter: 'B', text: 'affect', correct: false },
+                  { letter: 'C', text: 'efficient', correct: true },
+                  { letter: 'D', text: 'effective', correct: false }
+                ]
+              },
+              {
+                number: 10,
+                blank: '(10)',
+                question: 'What word best completes blank (10)?',
+                answer: 'B',
+                competency: 'grammatical competence',
+                linguisticFocus: 'preposition',
+                options: [
+                  { letter: 'A', text: 'to', correct: false },
+                  { letter: 'B', text: 'for', correct: true },
+                  { letter: 'C', text: 'with', correct: false },
+                  { letter: 'D', text: 'by', correct: false }
+                ]
+              }
+            ]
+          }
+        ],
+        sports: [
+          {
+            id: 'sports_001',
+            title: 'THE BENEFITS OF REGULAR EXERCISE',
+            topic: 'Sports',
+            instructions: 'Read the text below and choose the correct option for each blank.',
+            text: 'Regular physical activity is one of the most important things you can do (0) your health. Being physically active can improve your brain health, help manage weight, reduce the risk of disease, strengthen bones and muscles, and improve your ability to do everyday activities. Adults who sit less and do any amount of moderate-to-vigorous physical activity gain some health benefits. Only a few lifestyle choices have as large an impact (1) your health as physical activity. Everyone can experience the health benefits of physical activity – age, abilities, ethnicity, shape, or size do not matter. If you are not sure about becoming active or boosting your level of physical activity because you are afraid of getting hurt, the good news is that moderate-intensity aerobic activity, like brisk walking, is generally safe (2) most people. Starting a fitness program may be one of the best things you can do (3) your health. After all, physical activity can reduce your risk of chronic disease, improve your balance and coordination, help you lose weight, and even boost your self-esteem. And you can reap these benefits regardless of your age, sex or physical ability. When you design your fitness program, points to keep in mind include your fitness goals, your current fitness level, and your health conditions. Consider your fitness goals. Having clear goals can help you stay motivated. It is important to set goals that are realistic and achievable (4) the long term. If you want to lose weight, meet specific fitness objectives or get even more health benefits, you may need to ramp (5) your moderate aerobic activity to 300 minutes or more a week. Remember to listen to your body and not overdo it.',
+            imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Sports Illustration</text></svg>',
+            example: { number: 0, blank: '(0)', question: 'What word best completes blank (0)?', options: [{ letter: 'A', text: 'for', correct: true }, { letter: 'B', text: 'to', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'in', correct: false }], scored: false, competency: 'grammatical competence', linguisticFocus: 'preposition' },
+            questions: [
+              { number: 1, blank: '(1)', question: 'What word best completes blank (1)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'on', correct: true }, { letter: 'B', text: 'in', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'for', correct: false }] },
+              { number: 2, blank: '(2)', question: 'What word best completes blank (2)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'to', correct: false }, { letter: 'B', text: 'with', correct: false }, { letter: 'C', text: 'for', correct: true }, { letter: 'D', text: 'at', correct: false }] },
+              { number: 3, blank: '(3)', question: 'What word best completes blank (3)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'to', correct: false }, { letter: 'B', text: 'for', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'in', correct: false }] },
+              { number: 4, blank: '(4)', question: 'What word best completes blank (4)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'in', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'on', correct: false }] },
+              { number: 5, blank: '(5)', question: 'What word best completes blank (5)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'phrasal verb', options: [{ letter: 'A', text: 'up', correct: false }, { letter: 'B', text: 'up', correct: true }, { letter: 'C', text: 'on', correct: false }, { letter: 'D', text: 'off', correct: false }] },
+              { number: 6, blank: '(6)', question: 'What word best completes blank (6)?', answer: 'A', competency: 'grammatical competence', linguisticFocus: 'modal verb', options: [{ letter: 'A', text: 'should', correct: true }, { letter: 'B', text: 'must', correct: false }, { letter: 'C', text: 'can', correct: false }, { letter: 'D', text: 'would', correct: false }] },
+              { number: 7, blank: '(7)', question: 'What word best completes blank (7)?', answer: 'C', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'consistency', correct: false }, { letter: 'B', text: 'consistent', correct: false }, { letter: 'C', text: 'consistency', correct: true }, { letter: 'D', text: 'consistently', correct: false }] },
+              { number: 8, blank: '(8)', question: 'What word best completes blank (8)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'with', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'on', correct: false }] },
+              { number: 9, blank: '(9)', question: 'What word best completes blank (9)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'part', correct: true }, { letter: 'B', text: 'role', correct: false }, { letter: 'C', text: 'place', correct: false }, { letter: 'D', text: 'position', correct: false }] },
+              { number: 10, blank: '(10)', question: 'What word best completes blank (10)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'to', correct: false }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'of', correct: true }, { letter: 'D', text: 'in', correct: false }] }
+            ]
+          }
+        ],
+        food: [{ id: 'food_001', title: 'HEALTHY EATING HABITS', topic: 'Food', instructions: 'Read the text below and choose the correct option for each blank.', text: 'A balanced diet is essential (0) maintaining good health. Eating a variety of foods from all food groups ensures that your body gets the nutrients it needs. Fruits and vegetables provide vitamins and minerals, while grains give you energy. Protein sources like meat, fish, and beans help build and repair tissues. Dairy products are important (1) bone health due to their calcium content.\n\nMany people consume too much processed food, which often contains high amounts of sugar, salt, and unhealthy fats. These foods can lead (2) health problems like obesity, diabetes, and heart disease. Instead, it is better to choose whole foods that are minimally processed.\n\nBreakfast is often called the most important meal of the day. Eating a nutritious breakfast can help you concentrate better and have more energy throughout the morning. Good options include oatmeal, eggs, yogurt, or whole grain toast with fruit.\n\nPortion control is also important. Even healthy foods can cause weight gain if eaten in large quantities. Using smaller plates and listening to your body\'s hunger signals can help you avoid overeating. Drinking water before meals can also help you feel fuller with less food.\n\nIn conclusion, making smart food choices is one of the best things you can do for your health. Small changes in your diet can lead (3) significant improvements in how you feel and function.', imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Food Illustration</text></svg>', example: { number: 0, blank: '(0)', question: 'What word best completes blank (0)?', options: [{ letter: 'A', text: 'for', correct: true }, { letter: 'B', text: 'to', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'in', correct: false }], scored: false, competency: 'grammatical competence', linguisticFocus: 'preposition' }, questions: [{ number: 1, blank: '(1)', question: 'What word best completes blank (1)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'for', correct: true }, { letter: 'B', text: 'to', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'in', correct: false }] }, { number: 2, blank: '(2)', question: 'What word best completes blank (2)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'to', correct: true }, { letter: 'C', text: 'for', correct: false }, { letter: 'D', text: 'at', correct: false }] }, { number: 3, blank: '(3)', question: 'What word best completes blank (3)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'to', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'in', correct: false }, { letter: 'D', text: 'at', correct: false }] }, { number: 4, blank: '(4)', question: 'What word best completes blank (4)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'on', correct: false }, { letter: 'C', text: 'with', correct: true }, { letter: 'D', text: 'at', correct: false }] }, { number: 5, blank: '(5)', question: 'What word best completes blank (5)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'nutritious', correct: false }, { letter: 'B', text: 'nutrition', correct: true }, { letter: 'C', text: 'nutrient', correct: false }, { letter: 'D', text: 'nutrients', correct: false }] }, { number: 6, blank: '(6)', question: 'What word best completes blank (6)?', answer: 'A', competency: 'grammatical competence', linguisticFocus: 'modal verb', options: [{ letter: 'A', text: 'can', correct: true }, { letter: 'B', text: 'must', correct: false }, { letter: 'C', text: 'should', correct: false }, { letter: 'D', text: 'would', correct: false }] }, { number: 7, blank: '(7)', question: 'What word best completes blank (7)?', answer: 'C', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'take', correct: false }, { letter: 'B', text: 'make', correct: false }, { letter: 'C', text: 'make', correct: true }, { letter: 'D', text: 'do', correct: false }] }, { number: 8, blank: '(8)', question: 'What word best completes blank (8)?', answer: 'B', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'in', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'on', correct: false }] }, { number: 9, blank: '(9)', question: 'What word best completes blank (9)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'healthier', correct: true }, { letter: 'B', text: 'healthy', correct: false }, { letter: 'C', text: 'health', correct: false }, { letter: 'D', text: 'healthily', correct: false }] }, { number: 10, blank: '(10)', question: 'What word best completes blank (10)?', answer: 'C', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'on', correct: false }, { letter: 'C', text: 'in', correct: true }, { letter: 'D', text: 'at', correct: false }] }] }],
+        science: [{ id: 'science_001', title: 'THE SCIENTIFIC METHOD', topic: 'Science', instructions: 'Read the text below and choose the correct option for each blank.', text: 'The scientific method is a systematic approach (0) understanding the natural world. It involves making observations, forming hypotheses, conducting experiments, and drawing conclusions. This method has been used (1) centuries to advance human knowledge and solve practical problems.\n\nThe process begins with observation. Scientists observe phenomena and ask questions about why things happen the way they do. Based on these observations, they develop a hypothesis, which is a testable prediction (2) the relationship between variables.\n\nNext comes experimentation. Scientists design experiments to test their hypotheses. These experiments must be carefully controlled to ensure that results are reliable. Data is collected and analyzed to determine whether the hypothesis is supported (3) the evidence.\n\nCommunication is also essential in science. Scientists share their findings through publications and presentations. This allows other researchers to verify results and build (4) existing knowledge. Peer review helps maintain the quality and integrity of scientific work.\n\nScience is not just about facts; it is about the process of discovery. Critical thinking and skepticism are important qualities for scientists. They must be willing to question assumptions and consider alternative explanations.\n\nIn conclusion, the scientific method is a powerful tool for understanding reality. It has led to countless discoveries that have improved our lives. By following this method, we can continue to expand our knowledge and solve the challenges (5) face humanity.', imageUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Science Illustration</text></svg>', example: { number: 0, blank: '(0)', question: 'What word best completes blank (0)?', options: [{ letter: 'A', text: 'to', correct: true }, { letter: 'B', text: 'for', correct: false }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'in', correct: false }], scored: false, competency: 'grammatical competence', linguisticFocus: 'infinitive' }, questions: [{ number: 1, blank: '(1)', question: 'What word best completes blank (1)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'in', correct: false }, { letter: 'B', text: 'for', correct: true }, { letter: 'C', text: 'since', correct: false }, { letter: 'D', text: 'during', correct: false }] }, { number: 2, blank: '(2)', question: 'What word best completes blank (2)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'about', correct: true }, { letter: 'B', text: 'of', correct: false }, { letter: 'C', text: 'for', correct: false }, { letter: 'D', text: 'on', correct: false }] }, { number: 3, blank: '(3)', question: 'What word best completes blank (3)?', answer: 'C', competency: 'grammatical competence', linguisticFocus: 'preposition', options: [{ letter: 'A', text: 'from', correct: false }, { letter: 'B', text: 'by', correct: false }, { letter: 'C', text: 'by', correct: true }, { letter: 'D', text: 'with', correct: false }] }, { number: 4, blank: '(4)', question: 'What word best completes blank (4)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'on', correct: false }, { letter: 'B', text: 'on', correct: true }, { letter: 'C', text: 'at', correct: false }, { letter: 'D', text: 'in', correct: false }] }, { number: 5, blank: '(5)', question: 'What word best completes blank (5)?', answer: 'A', competency: 'discourse competence', linguisticFocus: 'reference', options: [{ letter: 'A', text: 'that', correct: true }, { letter: 'B', text: 'which', correct: false }, { letter: 'C', text: 'what', correct: false }, { letter: 'D', text: 'who', correct: false }] }, { number: 6, blank: '(6)', question: 'What word best completes blank (6)?', answer: 'C', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'discover', correct: false }, { letter: 'B', text: 'discovering', correct: false }, { letter: 'C', text: 'discovery', correct: true }, { letter: 'D', text: 'discovered', correct: false }] }, { number: 7, blank: '(7)', question: 'What word best completes blank (7)?', answer: 'A', competency: 'grammatical competence', linguisticFocus: 'modal verb', options: [{ letter: 'A', text: 'must', correct: true }, { letter: 'B', text: 'should', correct: false }, { letter: 'C', text: 'can', correct: false }, { letter: 'D', text: 'would', correct: false }] }, { number: 8, blank: '(8)', question: 'What word best completes blank (8)?', answer: 'B', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'assumptions', correct: false }, { letter: 'B', text: 'assumptions', correct: true }, { letter: 'C', text: 'assuming', correct: false }, { letter: 'D', text: 'assume', correct: false }] }, { number: 9, blank: '(9)', question: 'What word best completes blank (9)?', answer: 'C', competency: 'lexical knowledge', linguisticFocus: 'vocabulary in context', options: [{ letter: 'A', text: 'alternative', correct: false }, { letter: 'B', text: 'alternatively', correct: false }, { letter: 'C', text: 'alternative', correct: true }, { letter: 'D', text: 'alternatives', correct: false }] }, { number: 10, blank: '(10)', question: 'What word best completes blank (10)?', answer: 'A', competency: 'lexical knowledge', linguisticFocus: 'collocation', options: [{ letter: 'A', text: 'expand', correct: true }, { letter: 'B', text: 'expansion', correct: false }, { letter: 'C', text: 'expanding', correct: false }, { letter: 'D', text: 'expanded', correct: false }] }] }]
+      };
+
+      // --------------------------------------------------------------------------
+      // Load Test from Local Bank
+      // --------------------------------------------------------------------------
+      elements.formGenerator.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const category = elements.topicSelect.value;
+        if (!category) {
+          showNotification('Please select a test category.', 'warning');
+          return;
+        }
+
+        let testsInCategory = localTestBank[category];
+        
+        // If category has no tests, use a default from a similar category
+        if (!testsInCategory || testsInCategory.length === 0) {
+          const defaultCategories = ['daily_life', 'education', 'technology', 'environment', 'health', 'sports', 'food', 'science'];
+          const randomDefault = defaultCategories[Math.floor(Math.random() * defaultCategories.length)];
+          testsInCategory = localTestBank[randomDefault];
+          showNotification(`Using a test from ${randomDefault} category.`, 'info');
+        }
+
+        // Select a random test from the category
+        const randomIndex = Math.floor(Math.random() * testsInCategory.length);
+        const selectedTest = testsInCategory[randomIndex];
+        
+        // Update the topic to match selected category
+        selectedTest.topic = category.charAt(0).toUpperCase() + category.slice(1).replace('_', ' ');
+
+        // Add timestamp if not present
+        selectedTest.timestamp = selectedTest.timestamp || Date.now();
+
+        // Clear placeholders
+        elements.welcomeBox.classList.add('hidden');
+        elements.questionsPlaceholder.classList.add('hidden');
+
+        // Hide skeletons
+        elements.clozeSkeleton.classList.add('hidden');
+        elements.questionsSkeleton.classList.add('hidden');
+
+        // Show containers
+        elements.clozeContainer.classList.remove('hidden');
+        elements.clozeContent.classList.remove('hidden');
+        elements.questionsWorkspace.classList.remove('hidden');
+        elements.formTest.classList.remove('hidden');
+        elements.progressContainer.classList.remove('hidden');
+
+        // Load and start the test
+        loadTest(selectedTest);
+      });
+
+
+      // --------------------------------------------------------------------------
+      // Loading & Playing a Test
+      // --------------------------------------------------------------------------
+      function loadTest(testObj) {
+        state.currentTest = testObj;
+        state.userAnswers = {};
+        state.timeSpentSeconds = 0;
+        state.timeLeftSeconds = 300; // 5 minutes reset
+
+        // Collapse bank container on load for better space
+        elements.testBankContainer.classList.add('hidden');
+
+        // Hide skeletons
+        elements.clozeSkeleton.classList.add('hidden');
+        elements.questionsSkeleton.classList.add('hidden');
+
+        // Show containers
+        elements.clozeContainer.classList.remove('hidden');
+        elements.clozeContent.classList.remove('hidden');
+        elements.questionsWorkspace.classList.remove('hidden');
+        elements.formTest.classList.remove('hidden');
+        elements.progressContainer.classList.remove('hidden');
+        
+        // Render Title
+        elements.clozeTitle.textContent = testObj.title;
+        elements.clozeInstructions.textContent = testObj.instructions || 'Read the text below and choose the correct option for each blank.';
+
+        // Render Image (with Load animation)
+        elements.imageSkeleton.classList.remove('hidden');
+        elements.clozeImage.classList.add('hidden');
+        
+        elements.clozeImage.onload = () => {
+          elements.imageSkeleton.classList.add('hidden');
+          elements.clozeImage.classList.remove('hidden');
+        };
+        elements.clozeImage.onerror = () => {
+          console.error('Error loading image:', testObj.imageUrl);
+          elements.imageSkeleton.classList.add('hidden');
+          elements.clozeImage.classList.remove('hidden');
+          elements.clozeImage.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="100%" height="100%" fill="%231e293b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="%2364748b">Cloze Test Illustration</text></svg>';
+        };
+        
+        elements.clozeImage.src = testObj.imageUrl;
+
+        // Render Cloze Text with interactive blanks
+        renderClozeText(testObj);
+
+        // Render Questions
+        renderQuestions(testObj);
+
+        // Update Progress
+        updateProgressUI();
+
+        // Start Timer
+        startTimer();
+
+        // Scroll panels to top
+        elements.clozeContainer.scrollTop = 0;
+        elements.questionsWorkspace.scrollTop = 0;
+
+        showNotification(`Prueba cargada: ${testObj.title}`, 'success');
+      }
+
+      function renderClozeText(testObj) {
+        elements.clozeText.innerHTML = '';
+        
+        const paragraphs = testObj.text.split('\n').filter(p => p.trim() !== '');
+        
+        paragraphs.forEach((pText, pIdx) => {
+          const p = document.createElement('p');
+          p.className = 'cloze-paragraph';
+          
+          // Process text to replace blanks with interactive elements
+          let processedText = pText.trim();
+          
+          // Find all blanks (0), (1), (2), (3), (4), (5)
+          const blankPattern = /\((\d+)\)/g;
+          let match;
+          let lastIndex = 0;
+          
+          while ((match = blankPattern.exec(processedText)) !== null) {
+            // Add text before the blank
+            if (match.index > lastIndex) {
+              const textNode = document.createTextNode(processedText.substring(lastIndex, match.index));
+              p.appendChild(textNode);
+            }
+            
+            const blankNumber = parseInt(match[1]);
+            const blankSpan = document.createElement('span');
+            blankSpan.className = 'cloze-blank';
+            blankSpan.textContent = `(${blankNumber})`;
+            blankSpan.dataset.blankNumber = blankNumber;
+            blankSpan.title = `Click to jump to question ${blankNumber}`;
+            
+            // Add click handler to scroll to question
+            blankSpan.addEventListener('click', () => {
+              const questionCard = document.getElementById(`q-card-${blankNumber}`);
+              if (questionCard) {
+                questionCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                questionCard.style.animation = 'none';
+                questionCard.offsetHeight; // Trigger reflow
+                questionCard.style.animation = 'modal-enter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+              }
+            });
+            
+            p.appendChild(blankSpan);
+            lastIndex = blankPattern.lastIndex;
+          }
+          
+          // Add remaining text after last blank
+          if (lastIndex < processedText.length) {
+            const textNode = document.createTextNode(processedText.substring(lastIndex));
+            p.appendChild(textNode);
+          }
+          
+          elements.clozeText.appendChild(p);
+        });
+      }
+
+      function renderQuestions(testObj) {
+        elements.questionsList.innerHTML = '';
+        
+        // Render example first
+        if (testObj.example) {
+          const exampleCard = createQuestionCard(testObj.example, true);
+          elements.questionsList.appendChild(exampleCard);
+        }
+        
+        // Render scored questions
+        testObj.questions.forEach((q) => {
+          const qCard = createQuestionCard(q, false);
+          elements.questionsList.appendChild(qCard);
+        });
+      }
+
+      function createQuestionCard(questionData, isExample) {
+        const qCard = document.createElement('div');
+        qCard.className = 'question-card';
+        qCard.id = `q-card-${questionData.number}`;
+
+        const badgeClass = isExample ? 'example' : '';
+        const typeLabel = isExample ? 'EXAMPLE (Not Scored)' : `Question ${questionData.number}`;
+
+        const competencyText = questionData.competency ? `Competency: ${questionData.competency}` : '';
+        const focusText = questionData.linguisticFocus ? `Focus: ${questionData.linguisticFocus}` : '';
+        const metaText = [competencyText, focusText].filter(Boolean).join(' | ');
+
+        qCard.innerHTML = `
+          <div class="question-header">
+            <span class="question-badge ${badgeClass}">${questionData.blank} ${typeLabel}</span>
+            <span class="question-text">${questionData.question}</span>
+          </div>
+          ${metaText ? `<div class="question-meta">${metaText}</div>` : ''}
+          <div class="options-container">
+            ${questionData.options.map((opt, optIdx) => {
+              return `
+                <label class="option-label" for="q-${questionData.number}-opt-${optIdx}">
+                  <input type="radio" name="q-${questionData.number}" id="q-${questionData.number}-opt-${optIdx}" value="${opt.letter}" ${isExample ? 'disabled' : ''}>
+                  <span class="option-marker">${opt.letter}</span>
+                  <span class="option-text-span">${opt.text}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        // For example, mark the correct answer
+        if (isExample && questionData.options) {
+          const correctOption = questionData.options.find(opt => opt.correct === true);
+          if (correctOption) {
+            const correctLabel = qCard.querySelector(`input[value="${correctOption.letter}"]`).parentElement;
+            correctLabel.classList.add('correct');
+          }
+        }
+
+        // For scored questions, add selection handlers
+        if (!isExample) {
+          const options = qCard.querySelectorAll('.option-label');
+          options.forEach(optLabel => {
+            const radio = optLabel.querySelector('input[type="radio"]');
+            
+            radio.addEventListener('change', () => {
+              if (radio.disabled) return; // Don't allow changes after submission
+              
+              options.forEach(o => o.classList.remove('selected'));
+              
+              if (radio.checked) {
+                optLabel.classList.add('selected');
+                state.userAnswers[questionData.number] = radio.value;
+                
+                // Update blank in text
+                updateBlankInText(questionData.number, radio.value);
+                updateProgressUI();
+              }
+            });
+          });
+        }
+
+        return qCard;
+      }
+
+      function updateBlankInText(blankNumber, answerLetter) {
+        const blankSpan = document.querySelector(`.cloze-blank[data-blank-number="${blankNumber}"]`);
+        if (blankSpan) {
+          blankSpan.classList.add('answered');
+          blankSpan.textContent = answerLetter;
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // Progress Bar & UI Meter
+      // --------------------------------------------------------------------------
+      function updateProgressUI() {
+        const totalQuestions = 10;
+        const answeredCount = Object.keys(state.userAnswers).length;
+        const percentage = (answeredCount / totalQuestions) * 100;
+
+        elements.progressText.textContent = `Questions Progress: ${answeredCount} / ${totalQuestions}`;
+        elements.progressBarFill.style.width = `${percentage}%`;
+        elements.progressBarFill.style.background = percentage === 100 ? 'var(--success)' : 'var(--primary-gradient)';
+      }
+
+      // --------------------------------------------------------------------------
+      // Timer Management
+      // --------------------------------------------------------------------------
+      function startTimer() {
+        clearInterval(state.timerInterval);
+        elements.timerDisplay.classList.remove('hidden');
+        elements.timerDisplay.classList.remove('warning');
+        updateTimerText();
+
+        state.timerInterval = setInterval(() => {
+          state.timeSpentSeconds++;
+          state.timeLeftSeconds--;
+
+          updateTimerText();
+
+          if (state.timeLeftSeconds <= 60) {
+            elements.timerDisplay.classList.add('warning');
+          }
+
+          if (state.timeLeftSeconds <= 0) {
+            clearInterval(state.timerInterval);
+            showNotification('Time is up! Submitting exam automatically.', 'warning');
+            gradeTest();
+          }
+        }, 1000);
+      }
+
+      function updateTimerText() {
+        const minutes = Math.floor(state.timeLeftSeconds / 60);
+        const seconds = state.timeLeftSeconds % 60;
+        const formattedMinutes = String(minutes).padStart(2, '0');
+        const formattedSeconds = String(seconds).padStart(2, '0');
+        elements.timerText.textContent = `${formattedMinutes}:${formattedSeconds}`;
+      }
+
+      // --------------------------------------------------------------------------
+      // Grading & Evaluation
+      // --------------------------------------------------------------------------
+      elements.formTest.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const answeredCount = Object.keys(state.userAnswers).length;
+        if (answeredCount < 10) {
+          if (!confirm(`Has respondido ${answeredCount} de 10 preguntas. ¿Seguro que deseas entregar la prueba? Las preguntas sin responder se contarán como incorrectas.`)) {
+            return;
+          }
+        }
+
+        clearInterval(state.timerInterval);
+        gradeTest();
+      });
+
+      function gradeTest() {
+        const questions = state.currentTest.questions;
+        let score = 0;
+
+        elements.resultsReviewList.innerHTML = '';
+
+        questions.forEach((q) => {
+          const userAnswer = state.userAnswers[q.number] || '';
+          const correctAnswer = q.answer || '';
+          const isCorrect = userAnswer === correctAnswer;
+          if (isCorrect) score++;
+
+          // Find the correct option text
+          const correctOption = q.options.find(opt => opt.letter === correctAnswer);
+          const correctText = correctOption ? correctOption.text : correctAnswer;
+          
+          // Find the user option text
+          const userOption = q.options.find(opt => opt.letter === userAnswer);
+          const userText = userOption ? userOption.text : userAnswer;
+
+          const reviewItem = document.createElement('div');
+          reviewItem.className = `review-item ${isCorrect ? 'correct-item' : 'incorrect-item'}`;
+          
+          let userAnsText = userAnswer ? `Tu respuesta: ${userAnswer} - ${userText}` : 'Sin responder';
+
+          reviewItem.innerHTML = `
+            <div class="review-header">
+              <span class="review-question-num">Blank ${q.blank}</span>
+              <span class="review-status-badge">
+                <i data-lucide="${isCorrect ? 'check-circle' : 'x-circle'}"></i>
+                <span>${isCorrect ? 'Correcta' : 'Incorrecta'}</span>
+              </span>
+            </div>
+            <div class="review-question-text">${q.question}</div>
+            <div class="review-answers-grid">
+              ${!isCorrect && userAnswer ? `<div class="review-answer-line user-answer">${userAnsText}</div>` : ''}
+              <div class="review-answer-line correct-answer">Respuesta Correcta: ${correctAnswer} - ${correctText}</div>
+            </div>
+            <div class="review-competency">
+              ${q.competency ? `<strong>Competencia:</strong> ${q.competency}` : ''}
+              ${q.linguisticFocus ? ` | <strong>Fenómeno:</strong> ${q.linguisticFocus}` : ''}
+            </div>
+          `;
+
+          elements.resultsReviewList.appendChild(reviewItem);
+
+          // Update blank in text to show correct/incorrect
+          const blankSpan = document.querySelector(`.cloze-blank[data-blank-number="${q.number}"]`);
+          if (blankSpan) {
+            blankSpan.classList.remove('answered');
+            blankSpan.classList.add(isCorrect ? 'answered' : 'incorrect');
+            blankSpan.textContent = correctAnswer;
+          }
+        });
+
+        let level = 'A-';
+        if (score >= 2 && score <= 4) level = 'A1';
+        else if (score >= 5 && score <= 7) level = 'A2';
+        else if (score >= 8 && score <= 10) level = 'B1';
+
+        elements.resultScoreFraction.textContent = `${score}/10`;
+        elements.performanceBadge.textContent = level;
+        elements.performanceBadge.className = `badge ${level.toLowerCase().replace('-', 'minus')}`;
+        
+        if (level === 'A-') elements.performanceBadge.style.background = 'var(--danger)';
+        else if (level === 'A1') elements.performanceBadge.style.background = 'var(--warning)';
+        else if (level === 'A2') elements.performanceBadge.style.background = 'var(--primary)';
+        else if (level === 'B1') elements.performanceBadge.style.background = 'var(--success)';
+
+        elements.performanceDesc.textContent = performanceLevels[level].desc;
+
+        const minSpent = Math.floor(state.timeSpentSeconds / 60);
+        const secSpent = state.timeSpentSeconds % 60;
+        elements.resultTimeSpent.textContent = `${String(minSpent).padStart(2, '0')}:${String(secSpent).padStart(2, '0')}`;
+        elements.resultAccuracy.textContent = `${(score / 10) * 100}%`;
+
+        openModal(elements.resultsModal);
+        lucide.createIcons();
+      }
+
+      // --------------------------------------------------------------------------
+      // PDF Export Generation
+      // --------------------------------------------------------------------------
+      elements.btnExportPdf.addEventListener('click', () => {
+        if (!state.currentTest) return;
+
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({
+            orientation: 'p',
+            margin: 20,
+            unit: 'mm',
+            format: 'a4'
+          });
+
+          const test = state.currentTest;
+          const scoreFraction = elements.resultScoreFraction.textContent;
+          const level = elements.performanceBadge.textContent;
+          const timeSpent = elements.resultTimeSpent.textContent;
+
+          const colorBrand = '#6366f1';
+          const colorTextPrimary = '#0f172a';
+          const colorTextSec = '#475569';
+          const colorLightBg = '#f8fafc';
+          const colorBorder = '#cbd5e1';
+
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const pageHeight = doc.internal.pageSize.getHeight();
+          const margin = 20;
+          const contentWidth = pageWidth - (margin * 2);
+          let y = margin;
+
+          // --- PAGE 1: COVER & CLOZE TEXT ---
+          doc.setFillColor(241, 245, 249);
+          doc.rect(0, 0, pageWidth, 42, 'F');
+          
+          doc.setFont('Helvetica', 'bold');
+          doc.setFontSize(22);
+          doc.setTextColor(99, 102, 241);
+          doc.text("SABER 11 SIMULATOR", margin, 18);
+          
+          doc.setFontSize(10);
+          doc.setFont('Helvetica', 'normal');
+          doc.setTextColor(100, 116, 139);
+          doc.text("PARTE 7: CLOZE TEST (CEFR B1)", margin, 24);
+
+          doc.setFontSize(9);
+          doc.setFont('Helvetica', 'bold');
+          doc.setTextColor(colorTextPrimary);
+          doc.text(`TEMA: ${test.topic.toUpperCase()}`, pageWidth - margin, 18, { align: 'right' });
+          
+          const dateStr = new Date(test.timestamp).toLocaleDateString();
+          doc.setFont('Helvetica', 'normal');
+          doc.text(`FECHA: ${dateStr}`, pageWidth - margin, 24, { align: 'right' });
+          doc.text(`PUNTAJE: ${scoreFraction} (${level})`, pageWidth - margin, 30, { align: 'right' });
+          doc.text(`TIEMPO EMPLEADO: ${timeSpent}`, pageWidth - margin, 36, { align: 'right' });
+
+          y = 52;
+
+          doc.setFont('Helvetica', 'bold');
+          doc.setFontSize(16);
+          doc.setTextColor(colorTextPrimary);
+          doc.text(test.title, margin, y);
+          y += 8;
+
+          doc.setFont('Helvetica', 'normal');
+          doc.setFontSize(11);
+          doc.setTextColor(colorTextSec);
+          doc.text(test.instructions, margin, y);
+          y += 8;
+
+          doc.setFont('Helvetica', 'normal');
+          doc.setFontSize(11);
+          doc.setTextColor(colorTextSec);
+          
+          const paragraphs = test.text.split('\n').filter(p => p.trim() !== '');
+          paragraphs.forEach((pText) => {
+            const wrappedText = doc.splitTextToSize(pText.trim(), contentWidth);
+            const pHeight = wrappedText.length * 5.5;
+
+            if (y + pHeight > pageHeight - margin) {
+              doc.addPage();
+              y = margin;
+            }
+
+            doc.text(wrappedText, margin, y);
+            y += pHeight + 5;
+          });
+
+          // --- PAGE 2: QUESTIONS & KEY ---
+          doc.addPage();
+          y = margin;
+
+          doc.setFont('Helvetica', 'bold');
+          doc.setFontSize(14);
+          doc.setTextColor(colorBrand);
+          doc.text("PRUEBA DE EVALUACIÓN", margin, y);
+          y += 8;
+
+          // Example
+          if (test.example) {
+            doc.setFont('Helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(colorTextPrimary);
+            doc.text(`EJEMPLO (${test.example.blank}):`, margin, y);
+            y += 5;
+
+            doc.setFont('Helvetica', 'normal');
+            const wrappedQ = doc.splitTextToSize(test.example.question, contentWidth - 5);
+            doc.text(wrappedQ, margin + 4, y);
+            y += (wrappedQ.length * 5) + 3;
+
+            test.example.options.forEach((opt, oIdx) => {
+              const optText = `${opt.letter}. ${opt.text}${opt.correct ? ' ✓' : ''}`;
+              const wrappedOpt = doc.splitTextToSize(optText, contentWidth - 10);
+              
+              doc.setFontSize(10);
+              doc.setFont('Helvetica', 'normal');
+              doc.text(wrappedOpt, margin + 8, y);
+              y += (wrappedOpt.length * 4.5) + 2;
+            });
+
+            y += 4;
+          }
+
+          // Questions
+          test.questions.forEach((q) => {
+            doc.setFont('Helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(colorTextPrimary);
+            
+            const qTitleText = `Pregunta ${q.number} (${q.blank}):`;
+            doc.text(qTitleText, margin, y);
+            y += 5;
+
+            doc.setFont('Helvetica', 'normal');
+            const wrappedQ = doc.splitTextToSize(q.question, contentWidth - 5);
+            doc.text(wrappedQ, margin + 4, y);
+            y += (wrappedQ.length * 5) + 3;
+
+            q.options.forEach((opt, oIdx) => {
+              const optText = `${opt.letter}. ${opt.text}`;
+              const wrappedOpt = doc.splitTextToSize(optText, contentWidth - 10);
+              
+              doc.setFontSize(10);
+              doc.setFont('Helvetica', 'normal');
+              doc.text(wrappedOpt, margin + 8, y);
+              y += (wrappedOpt.length * 4.5) + 2;
+            });
+
+            y += 4;
+
+            if (y > pageHeight - 40) {
+              doc.addPage();
+              y = margin;
+            }
+          });
+
+          y += 6;
+          doc.setFillColor(248, 250, 252);
+          doc.setDrawColor(203, 213, 225);
+          doc.rect(margin, y, contentWidth, 38, 'FD');
+
+          doc.setFont('Helvetica', 'bold');
+          doc.setFontSize(11);
+          doc.setTextColor(colorBrand);
+          doc.text("HOJA DE RESPUESTAS & EVALUACIÓN (ANSWER KEY)", margin + 6, y + 8);
+
+          doc.setFontSize(9);
+          doc.setTextColor(colorTextSec);
+          let gridX = margin + 6;
+          
+          test.questions.forEach((q) => {
+            doc.setFont('Helvetica', 'bold');
+            doc.text(`Q${q.number}`, gridX, y + 16);
+            
+            doc.setFont('Helvetica', 'normal');
+            const correctAnswer = q.answer || 'A';
+            const userAnsVal = state.userAnswers[q.number] || '';
+            const userLetter = userAnsVal || '-';
+
+            doc.text(`Correcta: ${correctAnswer}`, gridX, y + 22);
+            doc.text(`Tu resp.: ${userLetter}`, gridX, y + 28);
+
+            gridX += 30;
+          });
+
+          doc.setFont('Helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(colorTextPrimary);
+          doc.text(`Resultado Final: Puntaje ${scoreFraction} | Nivel de Desempeño: ${level}`, margin + 6, y + 34);
+
+          doc.save(`Saber11_Ingles_Parte7_${test.title.replace(/\s+/g, '_')}.pdf`);
+          showNotification('PDF descargado con éxito.', 'success');
+
+        } catch (pdfError) {
+          console.error(pdfError);
+          showNotification('Error al exportar el reporte PDF.', 'danger');
+        }
+      });
+
+      // --------------------------------------------------------------------------
+      // Notification Utility
+      // --------------------------------------------------------------------------
+      function showNotification(message, type = 'info') {
+        let alertEl = document.getElementById('app-notification');
+        if (!alertEl) {
+          alertEl = document.createElement('div');
+          alertEl.id = 'app-notification';
+          alertEl.style.position = 'fixed';
+          alertEl.style.bottom = '24px';
+          alertEl.style.right = '24px';
+          alertEl.style.zIndex = '1000';
+          alertEl.style.padding = '12px 24px';
+          alertEl.style.borderRadius = 'var(--radius-md)';
+          alertEl.style.fontSize = '14px';
+          alertEl.style.fontWeight = '600';
+          alertEl.style.boxShadow = 'var(--shadow-md)';
+          alertEl.style.color = '#ffffff';
+          alertEl.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+          alertEl.style.transform = 'translateY(100px)';
+          alertEl.style.opacity = '0';
+          document.body.appendChild(alertEl);
+        }
+
+        if (type === 'success') alertEl.style.backgroundColor = 'var(--success)';
+        else if (type === 'danger') alertEl.style.backgroundColor = 'var(--danger)';
+        else if (type === 'warning') alertEl.style.backgroundColor = 'var(--warning)';
+        else alertEl.style.backgroundColor = 'var(--primary)';
+
+        alertEl.textContent = message;
+        
+        setTimeout(() => {
+          alertEl.style.transform = 'translateY(0)';
+          alertEl.style.opacity = '1';
+        }, 100);
+
+        setTimeout(() => {
+          alertEl.style.transform = 'translateY(100px)';
+          alertEl.style.opacity = '0';
+        }, 4000);
+      }
+
+    });
+  </script>
+</body>
+</html>
